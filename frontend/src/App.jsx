@@ -8,6 +8,10 @@ function App() {
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [clientAnswers, setClientAnswers] = useState('')
+  const [savingAnswers, setSavingAnswers] = useState(false)
+  const [updateError, setUpdateError] = useState('')
+  const [updateSuccess, setUpdateSuccess] = useState('')
 
   async function analyseRequirements() {
     if (!message.trim()) {
@@ -39,6 +43,9 @@ function App() {
       }
 
       setAnalysis(data)
+      setClientAnswers('')
+      setUpdateError('')
+      setUpdateSuccess('')
       setShowResults(true)
 
     } catch (err) {
@@ -48,23 +55,70 @@ function App() {
     }
   }
 
+  async function submitClientAnswers() {
+    if (!clientAnswers.trim()) {
+      setUpdateError('Please enter the client answers first.')
+      return
+    }
+
+    if (!analysis?.analysis_id) {
+      setUpdateError('Analysis ID is missing. Please analyse the request again.')
+      return
+    }
+
+    setSavingAnswers(true)
+    setUpdateError('')
+    setUpdateSuccess('')
+
+    try {
+      const response = await fetch(
+        'http://127.0.0.1:5000/api/analyses/' + analysis.analysis_id + '/update',
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            client_answers: clientAnswers
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not save client answers.')
+      }
+
+      setAnalysis(data.analysis)
+      setClientAnswers('')
+      setUpdateSuccess('Client answers saved successfully!')
+
+    } catch (err) {
+      setUpdateError(err.message || 'Could not connect to the backend.')
+    } finally {
+      setSavingAnswers(false)
+    }
+  }
+
   function displayItems(items) {
-  if (!Array.isArray(items)) return []
+    if (!Array.isArray(items)) return []
 
-  return items.map((item, index) => {
-    if (typeof item === 'string') return item
+    return items.map((item, index) => {
+      if (typeof item === 'string') return item
 
-    return (
-      item.requirement ||
-      item.question ||
-      item.item ||
-      item.label ||
-      item.text ||
-      item.description ||
-      `Item ${index + 1}`
-    )
-  })
-}
+      return (
+        item.requirement ||
+        item.question ||
+        item.item ||
+        item.label ||
+        item.text ||
+        item.description ||
+        `Item ${index + 1}`
+      )
+    })
+  }
+
   return (
     <div className="app">
 
@@ -204,6 +258,33 @@ function App() {
                 <li key={index}>{question}</li>
               ))}
             </ol>
+
+            <div className="client-answer-section">
+              <h3>Client Answers</h3>
+              <p>Enter the answers received from your client below.</p>
+
+              <textarea
+                value={clientAnswers}
+                onChange={(e) => setClientAnswers(e.target.value)}
+                placeholder="Enter the client's answers here..."
+              />
+
+              {updateError && (
+                <p className="error-message">{updateError}</p>
+              )}
+
+              {updateSuccess && (
+                <p>{updateSuccess}</p>
+              )}
+
+              <button
+                className="analyze-btn"
+                onClick={submitClientAnswers}
+                disabled={savingAnswers}
+              >
+                {savingAnswers ? 'Saving...' : 'Save Client Answers →'}
+              </button>
+            </div>
           </section>
 
           <section className="brief-card">
