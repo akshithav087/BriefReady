@@ -5,14 +5,57 @@ import './App.css'
 function App() {
   const [message, setMessage] = useState('')
   const [showResults, setShowResults] = useState(false)
+  const [analysis, setAnalysis] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  function analyseRequirements() {
+  async function analyseRequirements() {
     if (!message.trim()) {
       alert('Please enter your client requirements first.')
       return
     }
 
-    setShowResults(true)
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch(
+        'http://127.0.0.1:5000/api/analyze',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            client_message: message
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Analysis failed.')
+      }
+
+      setAnalysis(data)
+      setShowResults(true)
+
+    } catch (err) {
+      setError(err.message || 'Could not connect to the backend.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function displayItems(items) {
+    if (!Array.isArray(items)) return []
+
+    return items.map((item, index) => {
+      if (typeof item === 'string') return item
+
+      return item.label || item.text || item.description || `Item ${index + 1}`
+    })
   }
 
   return (
@@ -24,6 +67,7 @@ function App() {
       </nav>
 
       {!showResults ? (
+
         <main className="hero">
 
           <div className="tagline">
@@ -51,14 +95,17 @@ function App() {
               placeholder="Paste your client's project requirements here..."
             />
 
+            {error && <p className="error-message">{error}</p>}
+
             <div className="input-footer">
-              <span>✦ Your requirements will be analysed by AI</span>
+              <span>✦ Your requirements will be analysed</span>
 
               <button
                 className="analyze-btn"
                 onClick={analyseRequirements}
+                disabled={loading}
               >
-                Analyse Requirements →
+                {loading ? 'Analysing...' : 'Analyse Requirements →'}
               </button>
             </div>
           </div>
@@ -70,6 +117,7 @@ function App() {
           </div>
 
         </main>
+
       ) : (
 
         <main className="results-page">
@@ -87,23 +135,21 @@ function App() {
             <p>Review the requirements and identify what needs clarification.</p>
           </div>
 
-          <div className="sample-notice">
-            Sample preview only — real AI analysis will be connected to the backend.
-          </div>
-
           <div className="analysis-grid">
 
             <section className="result-card confirmed">
               <div className="card-heading">
                 <span className="status-dot"></span>
                 <h3>Confirmed</h3>
-                <span className="count">3</span>
+                <span className="count">
+                  {displayItems(analysis.confirmed).length}
+                </span>
               </div>
               <p>Explicitly mentioned by the client.</p>
               <ul>
-                <li>Product listings</li>
-                <li>Payment options</li>
-                <li>Delivery tracking</li>
+                {displayItems(analysis.confirmed).map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
               </ul>
             </section>
 
@@ -111,11 +157,15 @@ function App() {
               <div className="card-heading">
                 <span className="status-dot"></span>
                 <h3>Unclear</h3>
-                <span className="count">1</span>
+                <span className="count">
+                  {displayItems(analysis.unclear).length}
+                </span>
               </div>
               <p>Mentioned, but needs more detail.</p>
               <ul>
-                <li>What does "modern design" mean to the client?</li>
+                {displayItems(analysis.unclear).map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
               </ul>
             </section>
 
@@ -123,14 +173,15 @@ function App() {
               <div className="card-heading">
                 <span className="status-dot"></span>
                 <h3>Missing</h3>
-                <span className="count">4</span>
+                <span className="count">
+                  {displayItems(analysis.missing).length}
+                </span>
               </div>
               <p>Not specified in the client request.</p>
               <ul>
-                <li>Number of products</li>
-                <li>Budget</li>
-                <li>Exact deadline</li>
-                <li>Required website pages</li>
+                {displayItems(analysis.missing).map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
               </ul>
             </section>
 
@@ -142,23 +193,16 @@ function App() {
             <p>Clarify these points before starting development.</p>
 
             <ol>
-              <li>How many products should be listed initially?</li>
-              <li>What is your expected project budget?</li>
-              <li>When would you like the website completed?</li>
-              <li>Which pages do you need on the website?</li>
-              <li>Do you have any design references for the modern look?</li>
+              {displayItems(analysis.questions).map((question, index) => (
+                <li key={index}>{question}</li>
+              ))}
             </ol>
           </section>
 
           <section className="brief-card">
             <div className="section-label">PROJECT SUMMARY</div>
             <h2>Project Brief</h2>
-            <p>
-              An e-commerce website for a clothing business, including
-              product listings, payment options and delivery tracking.
-              Design preferences, scope, budget and timeline require
-              further clarification.
-            </p>
+            <p>{analysis.brief || 'No project brief available.'}</p>
           </section>
 
         </main>
