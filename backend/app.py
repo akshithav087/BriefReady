@@ -3,7 +3,10 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
-from ai_service import analyse_requirements
+from ai_service import (
+    analyse_requirements,
+    update_analysis_with_answers
+)
 from database import (
     initialise_database,
     save_analysis,
@@ -71,57 +74,53 @@ def analyze():
         app.logger.exception("Requirement analysis failed")
         return jsonify({"error": "Analysis failed. Please try again."}), 502
 
-
 @app.route("/api/analyses/<int:analysis_id>", methods=["GET"])
 def retrieve_analysis(analysis_id):
+    record = get_analysis(analysis_id)
 
-    result = get_analysis(analysis_id)
-
-    if result is None:
+    if record is None:
         return jsonify({"error": "Analysis not found."}), 404
 
-    return jsonify(result), 200
-
-
+    return jsonify(record), 200
 @app.route("/api/analyses/<int:analysis_id>/update", methods=["PUT"])
 def update_analysis(analysis_id):
-
-    existing = get_analysis(analysis_id)
-
-    if existing is None:
-        return jsonify({"error": "Analysis not found."}), 404
-
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-        return jsonify({"error": "A valid JSON request body is required."}), 400
+        return jsonify({"error": "Invalid JSON data."}), 400
 
-    updated_analysis = data.get("analysis")
+    client_answers = data.get("client_answers")
 
-    if not isinstance(updated_analysis, dict):
-        return jsonify({"error": "analysis must be a JSON object."}), 400
+    if not isinstance(client_answers, str) or not client_answers.strip():
+        return jsonify({"error": "Client answers cannot be empty."}), 400
+
+    existing_record = get_analysis(analysis_id)
+
+    if existing_record is None:
+        return jsonify({"error": "Analysis not found."}), 404
 
     try:
-        from ai_service import validate_analysis
+        existing_analysis = existing_record["analysis"]
 
+        updated_analysis = update_analysis_with_answers(
+            existing_analysis,
+            client_answers
+        )
+
+        from ai_service import validate_analysis
         validate_analysis(updated_analysis)
 
-        updated = update_saved_analysis(analysis_id, updated_analysis)
-
-        if not updated:
-            return jsonify({"error": "Analysis could not be updated."}), 404
+        update_saved_analysis(analysis_id, updated_analysis)
 
         return jsonify({
-            "status": "success",
-            "message": "Analysis updated successfully.",
+            "success": True,
+            "message": "Client answers saved successfully.",
             "analysis_id": analysis_id,
             "analysis": updated_analysis
         }), 200
 
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
-
-
 @app.errorhandler(404)
 def not_found(error):
     return jsonify({"error": "API endpoint not found."}), 404

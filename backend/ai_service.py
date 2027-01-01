@@ -337,3 +337,29 @@ def analyse_requirements(client_message):
         return analysis
 
     raise ValueError("AI_MODE must be either mock or real.")
+
+def update_analysis_with_answers(existing_analysis, client_answers):
+    """Store client answers alongside the existing project analysis."""
+
+    if not isinstance(existing_analysis, dict):
+        raise ValueError("Existing analysis must be a JSON object.")
+
+    if not isinstance(client_answers, str) or not client_answers.strip():
+        raise ValueError("Client answers cannot be empty.")
+
+    updated_analysis = existing_analysis.copy()
+
+    previous_answers = updated_analysis.get("client_answers", [])
+
+    if not isinstance(previous_answers, list):
+        previous_answers = []
+
+    previous_answers.append(client_answers.strip())
+
+    updated_analysis["client_answers"] = previous_answers
+
+    updated_analysis["brief"] += (
+        "\n\nClient answers:\n" + client_answers.strip()
+    )
+
+    return updated_analysis
