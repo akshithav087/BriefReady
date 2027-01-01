@@ -89,16 +89,16 @@ def validate_analysis(data):
     return data
 
 
+
 def mock_analysis(client_message):
     """Return a clearly labelled mock response for testing."""
 
     message = client_message.strip()
+    lower_message = message.lower()
 
     confirmed = []
     unclear = []
     missing = []
-
-    lower_message = message.lower()
 
     if "clothing" in lower_message:
         confirmed.append({
@@ -120,11 +120,25 @@ def mock_analysis(client_message):
             "reason": "The project request needs more detail to identify its exact purpose."
         })
 
-    missing.extend([
-        {
+    page_names = ["Home", "Products", "Contact", "About", "Services", "Gallery"]
+
+    mentioned_pages = [
+        page for page in page_names
+        if page.lower() in lower_message
+    ]
+
+    if mentioned_pages:
+        confirmed.append({
+            "requirement": "Website pages: " + ", ".join(mentioned_pages),
+            "evidence": ", ".join(mentioned_pages)
+        })
+    else:
+        missing.append({
             "requirement": "Required pages",
             "reason": "The client has not specified the number or names of pages."
-        },
+        })
+
+    missing.extend([
         {
             "requirement": "Budget",
             "reason": "No budget is mentioned."
@@ -139,12 +153,16 @@ def mock_analysis(client_message):
         }
     ])
 
-    questions = [
-        {
+    questions = []
+
+    if not mentioned_pages:
+        questions.append({
             "question": "Which pages should the website include?",
             "priority": "High",
             "related_requirement": "Required pages"
-        },
+        })
+
+    questions.extend([
         {
             "question": "What is your expected budget?",
             "priority": "High",
@@ -155,7 +173,7 @@ def mock_analysis(client_message):
             "priority": "High",
             "related_requirement": "Deadline"
         }
-    ]
+    ])
 
     return {
         "project_title": "Project Request Analysis",
@@ -184,7 +202,6 @@ def mock_analysis(client_message):
         ),
         "mode": "mock"
     }
-
 
 def build_prompt(client_message):
     """Create the instructions for the AI."""
