@@ -1,0 +1,117 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #20243a;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+header {
+  background: #252b50;
+  color: white;
+  padding: 28px 8%;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+header p {
+  color: #d4d8ef;
+}
+
+main {
+  max-width: 900px;
+  margin: 45px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #00000010;
+}
+
+textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 15px;
+  border: 1px solid #ccd1df;
+  border-radius: 8px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+button {
+  margin-top: 18px;
+  padding: 13px 25px;
+  background: #5559d6;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4145b8;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.results {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f7f8fc;
+  border-radius: 8px;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.error {
+  color: #d32f2f;
+}
+.analysis-section {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+}
+
+.confirmed {
+  border-left: 5px solid #269b65;
+}
+
+.unclear {
+  border-left: 5px solid #e6a23c;
+}
+
+.missing {
+  border-left: 5px solid #d9534f;
+}
+
+.questions {
+  border-left: 5px solid #5559d6;
+}
+
+.analysis-section li {
+  margin-bottom: 12px;
+}
+
+.analysis-section p {
+  line-height: 1.5;
+}
