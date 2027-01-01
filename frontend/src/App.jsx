@@ -49,15 +49,22 @@ function App() {
   }
 
   function displayItems(items) {
-    if (!Array.isArray(items)) return []
+  if (!Array.isArray(items)) return []
 
-    return items.map((item, index) => {
-      if (typeof item === 'string') return item
+  return items.map((item, index) => {
+    if (typeof item === 'string') return item
 
-      return item.label || item.text || item.description || `Item ${index + 1}`
-    })
-  }
-
+    return (
+      item.requirement ||
+      item.question ||
+      item.item ||
+      item.label ||
+      item.text ||
+      item.description ||
+      `Item ${index + 1}`
+    )
+  })
+}
   return (
     <div className="app">
 
