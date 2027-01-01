@@ -64,3 +64,20 @@ def get_analysis(analysis_id):
         "analysis": json.loads(row["analysis_json"]),
         "created_at": row["created_at"]
     }
+def update_saved_analysis(analysis_id, analysis):
+    connection = get_connection()
+
+    cursor = connection.execute(
+        """
+        UPDATE analyses
+        SET analysis_json = ?
+        WHERE id = ?
+        """,
+        (json.dumps(analysis), analysis_id)
+    )
+
+    connection.commit()
+    updated = cursor.rowcount > 0
+    connection.close()
+
+    return updated

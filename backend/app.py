@@ -4,7 +4,12 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 from ai_service import analyse_requirements
-from database import initialise_database, save_analysis, get_analysis
+from database import (
+    initialise_database,
+    save_analysis,
+    get_analysis,
+    update_saved_analysis
+)
 
 app = Flask(__name__)
 
@@ -76,6 +81,45 @@ def retrieve_analysis(analysis_id):
         return jsonify({"error": "Analysis not found."}), 404
 
     return jsonify(result), 200
+
+
+@app.route("/api/analyses/<int:analysis_id>/update", methods=["PUT"])
+def update_analysis(analysis_id):
+
+    existing = get_analysis(analysis_id)
+
+    if existing is None:
+        return jsonify({"error": "Analysis not found."}), 404
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "A valid JSON request body is required."}), 400
+
+    updated_analysis = data.get("analysis")
+
+    if not isinstance(updated_analysis, dict):
+        return jsonify({"error": "analysis must be a JSON object."}), 400
+
+    try:
+        from ai_service import validate_analysis
+
+        validate_analysis(updated_analysis)
+
+        updated = update_saved_analysis(analysis_id, updated_analysis)
+
+        if not updated:
+            return jsonify({"error": "Analysis could not be updated."}), 404
+
+        return jsonify({
+            "status": "success",
+            "message": "Analysis updated successfully.",
+            "analysis_id": analysis_id,
+            "analysis": updated_analysis
+        }), 200
+
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
 
 
 @app.errorhandler(404)
