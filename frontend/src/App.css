@@ -1,0 +1,303 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #090d1a;
+  color: #f5f5ff;
+}
+
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 20%, #211747 0%, transparent 55%),
+    #090d1a;
+}
+
+.navbar {
+  height: 80px;
+  padding: 0 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #24243b;
+}
+
+.navbar h2 {
+  color: #a78bfa;
+  font-size: 25px;
+}
+
+.navbar h2 span {
+  color: #c4b5fd;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.nav-btn,
+.analyze-btn {
+  background: #7048e8;
+  color: white;
+  padding: 14px 23px;
+}
+
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.hero {
+  max-width: 950px;
+  margin: 85px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.tagline {
+  display: inline-block;
+  color: #c4b5fd;
+  background: #211943;
+  border: 1px solid #443477;
+  padding: 11px 18px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+}
+
+.hero h1,
+.results-heading h1 {
+  font-size: 55px;
+  line-height: 1.2;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+
+.hero h1 span,
+.results-heading h1 span {
+  color: #a78bfa;
+}
+
+.description {
+  color: #a1a1b5;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 680px;
+  margin: 0 auto 38px;
+}
+
+.input-card,
+.result-card,
+.questions-card,
+.brief-card {
+  background: #12182a;
+  border: 1px solid #292b45;
+  border-radius: 14px;
+  padding: 25px;
+}
+
+.input-card {
+  text-align: left;
+}
+
+.input-card label {
+  font-size: 12px;
+  color: #aaa5c3;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+textarea {
+  width: 100%;
+  height: 155px;
+  margin-top: 15px;
+  padding: 18px;
+  background: #0b1020;
+  color: white;
+  border: 1px solid #34304f;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #8966ff;
+}
+
+textarea::placeholder {
+  color: #77768d;
+}
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.input-footer span {
+  color: #9996ad;
+  font-size: 12px;
+}
+
+.features {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 32px;
+  color: #aaa5c3;
+  font-size: 13px;
+}
+
+/* Results page */
+
+.results-page {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+.back-btn {
+  background: transparent;
+  color: #b9a8ff;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.results-heading {
+  text-align: center;
+  margin: 45px 0 30px;
+}
+
+.results-heading p,
+.result-card > p,
+.questions-card > p {
+  color: #a1a1b5;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.sample-notice {
+  padding: 13px;
+  text-align: center;
+  background: #29203d;
+  color: #d6c6ff;
+  border: 1px solid #49336b;
+  border-radius: 9px;
+  margin-bottom: 25px;
+  font-size: 13px;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-heading h3 {
+  font-size: 18px;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a78bfa;
+}
+
+.confirmed .status-dot {
+  background: #34d399;
+}
+
+.unclear .status-dot {
+  background: #fbbf24;
+}
+
+.missing .status-dot {
+  background: #fb7185;
+}
+
+.count {
+  margin-left: auto;
+  background: #25283e;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.result-card ul {
+  padding-left: 20px;
+  margin-top: 20px;
+  color: #e0def0;
+  line-height: 2;
+  font-size: 14px;
+}
+
+.questions-card,
+.brief-card {
+  margin-top: 22px;
+}
+
+.section-label {
+  color: #a78bfa;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.questions-card h2,
+.brief-card h2 {
+  font-size: 23px;
+}
+
+.questions-card ol {
+  padding-left: 22px;
+  margin-top: 20px;
+  color: #e0def0;
+  line-height: 2.3;
+}
+
+.brief-card p {
+  color: #c2bfd2;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+@media (max-width: 750px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1,
+  .results-heading h1 {
+    font-size: 38px;
+  }
+
+  .input-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
