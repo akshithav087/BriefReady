@@ -1,5 +1,5 @@
 
-
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -15,26 +15,20 @@ from database import (
 )
 
 app = Flask(__name__)
-
 CORS(app, resources={
     r"/api/*": {
         "origins": [
             "http://localhost:5173",
             "http://127.0.0.1:5173",
-               "http://localhost:5174",
-          "http://127.0.0.1:5174",
-"http://localhost:5175",
-"http://127.0.0.1:5175",
-"http://localhost:5176",
-"http://127.0.0.1:5176",
-"http://localhost:5177",
-"http://127.0.0.1:5177",
+            "http://localhost:5174",
+            "http://localhost:5175",
+            "http://localhost:5176",
+            "http://localhost:5177",
             "http://localhost:3000",
-            "http://127.0.0.1:3000"
+            os.environ.get("FRONTEND_URL", "")
         ]
     }
 })
-
 initialise_database()
 
 
@@ -140,4 +134,8 @@ def method_not_allowed(error):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", 5000)),
+    debug=False
+)

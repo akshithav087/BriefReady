@@ -1,6 +1,11 @@
 import { useState } from "react";
 import "./App.css";
 
+
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
+
 function App() {
   const [message, setMessage] = useState("");
   const [result, setResult] = useState(null);
@@ -24,7 +29,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:5000/api/analyze",
+        ${API_BASE_URL}/api/analyze,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -58,7 +63,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:5000/api/analyses/${result.analysis_id}/update`,
+        ${API_BASE_URL}/api/analyses/${result.analysis_id}/update,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
