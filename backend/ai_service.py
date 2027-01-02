@@ -334,10 +334,10 @@ def mock_analysis(client_message):
     # Website pages
 
     page_names = [
-        "Home", "Products", "Contact", "About",
-        "Services", "Gallery", "Blog", "FAQ",
-        "Login", "Register", "Testimonials"
-    ]
+    "Home", "Products", "Contact", "About",
+    "Services", "Gallery", "Blog", "FAQ",
+    "Login", "Register", "Testimonials", "Menu"
+]
 
     mentioned_pages = [
         page for page in page_names
